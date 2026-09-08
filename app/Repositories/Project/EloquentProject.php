@@ -34,9 +34,7 @@ class EloquentProject extends AbstractEloquentRepository implements ProjectInter
         $projects = $this->model->with(['deployments' => function ($query) {
             $query->orderBy('number', 'desc');
         }])->orderBy('name')
-            ->skip($limit * ($page - 1))
-            ->take($limit)
-            ->paginate($limit);
+            ->paginate($limit, ['*'], 'page', max(1, (int) $page));
 
         return $projects;
     }

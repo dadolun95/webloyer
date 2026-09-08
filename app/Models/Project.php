@@ -237,9 +237,7 @@ class Project extends BaseModel
     {
         return $this->deployments()
             ->orderBy('deployments.created_at', 'desc')
-            ->skip($limit * ($page - 1))
-            ->take($limit)
-            ->paginate($limit);
+            ->paginate($limit, ['*'], 'page', max(1, (int) $page));
     }
 
     /**

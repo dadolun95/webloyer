@@ -34,9 +34,7 @@ class EloquentRecipe extends AbstractEloquentRepository implements RecipeInterfa
     public function byPage($page = 1, $limit = 10)
     {
         $recipes = $this->model->orderBy('name')
-            ->skip($limit * ($page - 1))
-            ->take($limit)
-            ->paginate($limit);
+            ->paginate($limit, ['*'], 'page', max(1, (int) $page));
 
         return $recipes;
     }

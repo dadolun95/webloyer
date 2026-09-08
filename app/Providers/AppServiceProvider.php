@@ -25,6 +25,7 @@ use App\Services\Form\Setting\MailSettingFormLaravelValidator;
 use App\Services\Form\User\UserForm;
 use App\Services\Form\User\UserFormLaravelValidator;
 use App\Services\Notification\MailNotifier;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 use Symfony\Component\Yaml\Dumper;
 use Symfony\Component\Yaml\Parser;
@@ -155,6 +156,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //
+        Paginator::defaultView('pagination::default');
+        Paginator::defaultSimpleView('pagination::simple-default');
     }
 }

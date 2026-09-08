@@ -39,9 +39,7 @@ abstract class AbstractEloquentRepository implements RepositoryInterface
     public function byPage($page = 1, $limit = 10)
     {
         return $this->model
-            ->skip($limit * ($page - 1))
-            ->take($limit)
-            ->paginate($limit);
+            ->paginate($limit, ['*'], 'page', max(1, (int) $page));
     }
 
     /**
