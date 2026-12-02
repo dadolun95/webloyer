@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Stand-in for vendor/bin/dep used by the test suite.
+# Behaviour is driven by environment variables:
+#   FAKE_DEP_EXIT   exit code (default 0)
+#   FAKE_DEP_SLEEP  seconds to sleep before exiting (default 0)
+#   FAKE_DEP_DUMP   when set, path where the generated files are copied
+file=""
+for arg in "$@"; do
+    case "$arg" in --file=*) file="${arg#--file=}" ;; esac
+done
+echo "fake-dep $*"
+if [ -n "${SSH_PASSWORD:-}" ]; then echo "ssh password provided"; fi
+if [ -n "${FAKE_DEP_DUMP:-}" ] && [ -n "$file" ]; then cp -r "$(dirname "$file")/." "$FAKE_DEP_DUMP/"; fi
+printf '\033[32mgreen output\033[0m <script>alert(1)</script>\n'
+echo "something went wrong" >&2
+sleep "${FAKE_DEP_SLEEP:-0}"
+exit "${FAKE_DEP_EXIT:-0}"

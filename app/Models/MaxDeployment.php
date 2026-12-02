@@ -1,28 +1,24 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Model;
+
 /**
- * Class MaxDeployment
- * @package App\Models
+ * Holds the last deployment number used for a project.
  */
-class MaxDeployment extends BaseModel
+class MaxDeployment extends Model
 {
-    /**
-     * @var string
-     */
     protected $table = 'max_deployments';
 
-    /**
-     * @var array
-     */
     protected $fillable = ['project_id', 'number'];
 
-    /**
-     * @var array
-     */
-    protected $casts = [
-        'number' => 'integer',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'number' => 'integer',
+        ];
+    }
 }

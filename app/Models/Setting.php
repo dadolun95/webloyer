@@ -1,55 +1,46 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Models;
 
-use Ngmy\EloquentSerializedLob\SerializedLobTrait;
+use Illuminate\Database\Eloquent\Model;
 
 /**
- * Class Setting
- * @package App\Models
+ * Key/value application settings stored as JSON (e.g. type "mail").
  */
-class Setting extends BaseModel
+class Setting extends Model
 {
-
-    use SerializedLobTrait;
-
-    /**
-     * @var string
-     */
     protected $table = 'settings';
 
-    /**
-     * @var array
-     */
     protected $fillable = [
         'type',
         'attributes',
     ];
 
-    /**
-     * @inheritDoc
-     */
-    protected function getSerializationColumn(): string
+    protected function casts(): array
     {
-        return 'attributes';
+        return [
+            'attributes' => 'array',
+        ];
     }
 
     /**
-     * @inheritDoc
+     * @return array<string, mixed>
      */
-    protected function getSerializationType(): string
+    public static function valuesFor(string $type): array
     {
-        return \Ngmy\EloquentSerializedLob\Serializers\JsonSerializer::class;
+        $setting = static::query()->where('type', $type)->first();
+        $values = $setting?->getAttribute('attributes');
+
+        return is_array($values) ? $values : [];
     }
 
     /**
-     * @inheritDoc
+     * @param  array<string, mixed>  $values
      */
-    protected function getDeserializationType(): string
+    public static function store(string $type, array $values): self
     {
-        if ($this->type === 'mail') {
-            return \App\Entities\Setting\MailSettingEntity::class;
-        }
+        return static::query()->updateOrCreate(['type' => $type], ['attributes' => $values]);
     }
 }

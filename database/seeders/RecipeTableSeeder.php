@@ -1,49 +1,37 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Recipe;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Seeder;
 
 /**
- * Class RecipeTableSeeder
- * @package Database\Seeders
+ * Creates the default Deployer recipes when they do not exist yet.
+ * Existing recipes are never modified or deleted.
  */
 class RecipeTableSeeder extends Seeder
 {
-    public function run()
+    public function run(): void
     {
-        DB::table('recipes')->delete();
-
-        $deployerRecipes = [
-            'magento2' => [
-                'name'        => 'deployer-magento-recipe',
+        $recipes = [
+            'deployer-magento-recipe' => [
                 'description' => 'This recipe is specifically for deploying Magento2 projects.',
-                'body'        => <<<EOF
-<?php
-require 'recipe/magento2.php';
-EOF
-                ,
+                'body' => "<?php\nnamespace Deployer;\n\nrequire 'recipe/magento2.php';\n",
             ],
-            'wordpress' => [
-                'name'        => 'deployer-wordpress-recipe',
+            'deployer-wordpress-recipe' => [
                 'description' => 'This recipe is specifically for deploying WordPress projects.',
-                'body'        => <<<EOF
-<?php
-require 'recipe/wordpress.php';
-EOF
-                ,
+                'body' => "<?php\nnamespace Deployer;\n\nrequire 'recipe/wordpress.php';\n",
+            ],
+            'deployer-laravel-recipe' => [
+                'description' => 'This recipe is specifically for deploying Laravel projects.',
+                'body' => "<?php\nnamespace Deployer;\n\nrequire 'recipe/laravel.php';\n",
             ],
         ];
 
-        foreach ($deployerRecipes as $recipe) {
-            Recipe::create([
-                'name'        => $recipe['name'],
-                'description' => $recipe['description'],
-                'body'        => $recipe['body'],
-            ]);
+        foreach ($recipes as $name => $attributes) {
+            Recipe::query()->firstOrCreate(['name' => $name], $attributes);
         }
     }
 }

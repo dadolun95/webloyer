@@ -1,45 +1,34 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
- * Class Recipe
- * @package App\Models
+ * A Deployer recipe (PHP file) that can be attached to projects.
  */
-class Recipe extends BaseModel
+class Recipe extends Model
 {
-    /**
-     * @var string
-     */
+    use HasFactory;
+
     protected $table = 'recipes';
 
-    /**
-     * @var array
-     */
     protected $fillable = [
         'name',
         'description',
         'body',
     ];
 
-    /**
-     * @return BelongsToMany
-     */
-    public function projects()
-    {
-        return $this->belongsToMany('App\Models\Project');
-    }
+    protected $attributes = [
+        'description' => '',
+    ];
 
-    /**
-     * @return Collection
-     */
-    public function getProjects()
+    public function projects(): BelongsToMany
     {
-        return $this->projects()->orderBy('name')->get();
+        return $this->belongsToMany(Project::class)->withPivot('recipe_order');
     }
 }

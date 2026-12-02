@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
+# ssh wrapper put first in PATH by Webloyer when the stage host of a project
+# has a "password" in its server configuration. The password is handed to
+# sshpass through the environment (-e), so it never shows up in the process list.
 set -e -u -o pipefail
 # shellcheck disable=SC2230
-if [ -z ${SSH_PASSWORD:-} ]; then
-    ssh="$(which -a ssh | grep -Fxv -m 1 -- "$(dirname -- "$0")/ssh")"
-    "$ssh" "$@"
-else
-    ssh="$(which -a ssh | grep -Fxv -m 1 -- "$(dirname -- "$0")/ssh")"
-    sshpass -p "$SSH_PASSWORD" "$ssh" -o PubkeyAuthentication=no "$@"
+ssh="$(which -a ssh | grep -Fxv -m 1 -- "$(dirname -- "$0")/ssh")"
+if [ -z "${SSH_PASSWORD:-}" ]; then
+    exec "$ssh" "$@"
 fi
+export SSHPASS="$SSH_PASSWORD"
+unset SSH_PASSWORD
+exec sshpass -e "$ssh" -o PubkeyAuthentication=no "$@"

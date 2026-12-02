@@ -1,45 +1,20 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\JsonRpcController;
+use App\Http\Controllers\Webhook\BitbucketWebhookController;
+use App\Http\Controllers\Webhook\GithubWebhookController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Webhook\Github\V1\DeploymentsController as GithubApiDeploymentsController;
-use App\Http\Controllers\Webhook\Bitbucket\V1\DeploymentsController as BitbucketApiDeploymentsController;
-use App\Services\Api\JsonRpc;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|
-*/
+Route::post('v1/jsonrpc', JsonRpcController::class)
+    ->middleware(['auth.api_token', 'throttle:api'])
+    ->name('api.jsonrpc');
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
+Route::middleware('throttle:webhooks')->group(function () {
+    Route::post('webhook/github/v1/projects/{project}/deployments', GithubWebhookController::class)
+        ->whereNumber('project')
+        ->name('webhook.github.deployments');
 
-Route::middleware(['api'])->group(function () {
-
-    Route::rpc('v1/jsonrpc', [JsonRpc::class])
-        ->name('rpc.jsonrpc')
-        ->middleware('auth.jsonrpc');
-
-    Route::group(['prefix' => 'webhook/github/v1'], function () {
-        Route::post('projects/{project}/deployments',
-            [
-                GithubApiDeploymentsController::class,
-                'store'
-            ])->name('github.projects.deployments');
-    });
-
-    Route::group(['prefix' => 'webhook/bitbucket/v1'], function () {
-        Route::post('projects/{project}/deployments',
-            [
-                BitbucketApiDeploymentsController::class,
-                'store'
-            ])->name('bitbucket.projects.deployments');
-    });
+    Route::post('webhook/bitbucket/v1/projects/{project}/deployments', BitbucketWebhookController::class)
+        ->whereNumber('project')
+        ->name('webhook.bitbucket.deployments');
 });

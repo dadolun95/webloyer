@@ -1,26 +1,28 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Models;
 
-use Robbo\Presenter\PresentableInterface;
-use Robbo\Presenter\Presenter;
+use App\Enums\DeploymentStatus;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use SensioLabs\AnsiConverter\AnsiToHtmlConverter;
 
 /**
- * Class Deployment
- * @package App\Models
+ * @property int $id
+ * @property int $project_id
+ * @property int $number
+ * @property string $task
+ * @property int|null $status
+ * @property string|null $message
+ * @property int $user_id
+ * @property string|null $process_id
  */
-class Deployment extends BaseModel implements PresentableInterface
+class Deployment extends Model
 {
-    /**
-     * @var string
-     */
     protected $table = 'deployments';
 
-    /**
-     * @var array
-     */
     protected $fillable = [
         'project_id',
         'number',
@@ -28,32 +30,65 @@ class Deployment extends BaseModel implements PresentableInterface
         'status',
         'message',
         'user_id',
+        'process_id',
     ];
 
-    /**
-     * @var array
-     */
-    protected $casts = [
-        'number' => 'integer',
-        'status' => 'integer',
+    protected $hidden = [
+        'process_id',
     ];
 
-    /**
-     * Return a created presenter.
-     *
-     * @return DeploymentPresenter|Presenter
-     */
-    public function getPresenter()
+    protected function casts(): array
     {
-        $converter = new AnsiToHtmlConverter;
-        return new DeploymentPresenter($this, $converter);
+        return [
+            'number' => 'integer',
+            'status' => 'integer',
+        ];
+    }
+
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function getStatus(): DeploymentStatus
+    {
+        return DeploymentStatus::fromRaw($this->status);
+    }
+
+    public function statusText(): string
+    {
+        return $this->getStatus()->value;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->getStatus()->isActive();
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * Deployer output converted from ANSI escape sequences to (escaped) HTML.
      */
-    public function user()
+    public function messageHtml(): string
     {
-        return $this->belongsTo('App\Models\User');
+        $message = (string) $this->message;
+
+        try {
+            return (new AnsiToHtmlConverter)->convert($message);
+        } catch (\Throwable) {
+            return e(preg_replace('/\e\[[0-9;?]*[A-Za-z]/', '', $message));
+        }
+    }
+
+    /**
+     * Deployer output as plain text, without ANSI escape sequences.
+     */
+    public function messageText(): string
+    {
+        return html_entity_decode(strip_tags($this->messageHtml()), ENT_QUOTES | ENT_HTML5);
     }
 }

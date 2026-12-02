@@ -1,41 +1,27 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\Role;
 use Illuminate\Database\Seeder;
-use Kodeine\Acl\Models\Eloquent\Role;
-use Illuminate\Support\Facades\DB;
 
 /**
- * Class RoleTableSeeder
- * @package Database\Seeders
+ * Creates (or updates) the built-in roles. Safe to run more than once.
  */
 class RoleTableSeeder extends Seeder
 {
-    public function run()
+    public function run(): void
     {
-        DB::table('roles')->delete();
+        $roles = [
+            Role::ADMINISTRATOR => ['Administrator', 'Manage administration privileges.'],
+            Role::DEVELOPER => ['Developer', 'Manage developer privileges.'],
+            Role::MODERATOR => ['Moderator', 'Manage moderator privileges.'],
+        ];
 
-        $role = new Role;
-        $roleAdmin = $role->create([
-            'name'        => 'Administrator',
-            'slug'        => 'administrator',
-            'description' => 'Manage administration privileges.',
-        ]);
-
-        $role = new Role;
-        $roleDeveloper = $role->create([
-            'name'        => 'Developer',
-            'slug'        => 'developer',
-            'description' => 'Manage developer privileges.',
-        ]);
-
-        $role = new Role;
-        $roleModerator = $role->create([
-            'name'        => 'Moderator',
-            'slug'        => 'moderator',
-            'description' => 'Manage moderator privileges.',
-        ]);
+        foreach ($roles as $slug => [$name, $description]) {
+            Role::query()->updateOrCreate(['slug' => $slug], ['name' => $name, 'description' => $description]);
+        }
     }
 }

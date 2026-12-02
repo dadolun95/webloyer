@@ -8,12 +8,9 @@ Started At: {{ $deployment->created_at }}
 
 Finished At: {{ $deployment->updated_at }}
 
+Executed By: {{ $deployment->user?->email }}
 
-Executed By: {{ is_null($deployment->user) ? '' : $deployment->user->email }}
-
-
-Deployment URL: {{ route('projects.deployments.show', [$project->id, $deployment->number]) }}
-
+Deployment URL: {{ \App\Filament\Resources\Projects\Pages\ViewDeployment::getUrl(['record' => $project, 'number' => $deployment->number]) }}
 
 Log:
 

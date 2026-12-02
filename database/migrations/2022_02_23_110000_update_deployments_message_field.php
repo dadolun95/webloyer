@@ -19,7 +19,7 @@ class UpdateDeploymentsMessageField extends Migration
     {
         Schema::table('deployments', function(Blueprint$table)
         {
-            $table->longText('message')->change();
+            $table->longText('message')->nullable()->change();
         });
     }
 

@@ -1,65 +1,50 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Specifications;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Project;
 use DateTime;
 use Illuminate\Support\Collection;
 
 /**
- * Class OldDeploymentSpecification
- * @package App\Specifications
+ * Selects the deployments of a project that are older than the project's
+ * retention settings (days to keep / max number to keep). Pending and
+ * running deployments are never selected.
  */
 class OldDeploymentSpecification extends DeploymentSpecification
 {
-    /**
-     * @var DateTime
-     */
-    protected DateTime $currentDate;
+    public function __construct(protected DateTime $currentDate) {}
 
-    /**
-     * OldDeploymentSpecification constructor.
-     * @param DateTime $currentDate
-     */
-    public function __construct(DateTime $currentDate)
+    public function satisfyingElementsFrom(Project $project): Collection
     {
-        $this->currentDate = $currentDate;
-    }
-
-    /**
-     * Get elements that satisfy the specification.
-     *
-     * @param Model $project
-     * @return Collection
-     */
-    public function satisfyingElementsFrom(Model $project)
-    {
-        if ($project->getDeployments()->isEmpty()) {
-            return collect([]);
+        $lastDeployment = $project->getLastDeployment();
+        if ($lastDeployment === null) {
+            return collect();
         }
 
-        $oldDeployments = collect([]);
-        $pastDaysToKeepDeployments = collect([]);
-        $pastNumToKeepDeployments = collect([]);
+        $pastDaysToKeepDeployments = collect();
+        $pastNumToKeepDeployments = collect();
 
-        if (!is_null($project->days_to_keep_deployments)) {
-            $currentDate = clone $this->currentDate;
-            $date = $currentDate->modify('-'.$project->days_to_keep_deployments.' days');
+        if (! is_null($project->days_to_keep_deployments)) {
+            $date = (clone $this->currentDate)->modify('-'.$project->days_to_keep_deployments.' days');
             $pastDaysToKeepDeployments = $project->getDeploymentsWhereCreatedAtBefore($date);
 
-            if ($project->keep_last_deployment && $pastDaysToKeepDeployments->contains($project->getLastDeployment())) {
+            if ($project->keep_last_deployment && $pastDaysToKeepDeployments->contains($lastDeployment)) {
                 $pastDaysToKeepDeployments->shift();
             }
         }
 
-        if (!is_null($project->max_number_of_deployments_to_keep)) {
-            $number = $project->getLastDeployment()->number - $project->max_number_of_deployments_to_keep + 1;
+        if (! is_null($project->max_number_of_deployments_to_keep)) {
+            $number = $lastDeployment->number - $project->max_number_of_deployments_to_keep + 1;
             $pastNumToKeepDeployments = $project->getDeploymentsWhereNumberBefore($number);
         }
 
-        return $oldDeployments->merge($pastDaysToKeepDeployments)
+        return collect()
+            ->merge($pastDaysToKeepDeployments)
             ->merge($pastNumToKeepDeployments)
+            ->reject(fn ($deployment) => $deployment->isActive())
             ->sortByDesc('number')
             ->unique('number')
             ->values();

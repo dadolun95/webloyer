@@ -1,5 +1,7 @@
 # Screenshots
 
+> These screenshots show the previous (Laravel 8) UI. The UI is now a Filament admin panel served at `/admin`.
+
 ## Login
 
 [![https://gyazo.com/97aadef9d25c06e67d70aae12a0aa8da](https://i.gyazo.com/97aadef9d25c06e67d70aae12a0aa8da.png)](https://gyazo.com/97aadef9d25c06e67d70aae12a0aa8da)
